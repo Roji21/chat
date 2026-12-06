@@ -51,7 +51,7 @@ document.onchange = function(e) {
     var inputFoto = document.getElementById('input-foto');
     var profileImg = document.getElementById('profile-img');
     var uploadContainer = document.getElementById('upload-container');
-
+    // console.log('CSRF Token:');
     if (e.target === inputFoto && inputFoto.files && inputFoto.files[0]) {
         var fileInput = inputFoto.files[0];
         const ekstensiDiizinkan = ["image/jpeg", "image/png", "image/jpg", "image/gif"];
@@ -60,9 +60,10 @@ document.onchange = function(e) {
             inputFoto.value = ""; // Reset input
             return;
         }
-        const ukuranMaksimal = 2048 * 1024; // 2048 KB dalam satuan Bytes
+        
+        const ukuranMaksimal = 1024 * 1024; // 1 MB dalam satuan Bytes
         if (fileInput.size > ukuranMaksimal) {
-            alert("Ukuran file terlalu besar! Maksimal ukuran gambar adalah 2 MB (2048 KB).");
+            alert("Ukuran file terlalu besar! Maksimal ukuran gambar adalah 1 MB (1024 KB).");
             fileFoto.value = ""; // Reset input
             return;
         }
@@ -81,18 +82,19 @@ document.onchange = function(e) {
 
         // Ambil CSRF Token dari meta tag HTML Laravel
         var csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
-
+        
         fetch('/setting/upfoto', {
             method: 'POST',
             body: formData,
             headers: {
-                'X-CSRF-TOKEN': csrfToken // Wajib di Laravel untuk keamanan
+                'X-CSRF-TOKEN': csrfToken, // Wajib di Laravel untuk keamanan
+                'accept': 'application/json' // Untuk memastikan Laravel mengembalikan JSON
             }
         })
         .then(response => response.json())
         .then(data => {
             if (data.success) {
-                console.log('Foto berhasil disimpan:', data.path);
+                alert(data.message);
             } else {
                 alert('Gagal mengunggah foto: ' + data.message);
             }

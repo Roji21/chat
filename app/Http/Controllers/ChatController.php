@@ -77,12 +77,12 @@ class ChatController extends Controller
                 // dd(pesan->id);
                 $html .= '<div class="message-row saya">
                             <div class="bubble">' . e($pesan->message_text) . '<span class="time">' . $waktu . '</span></div>
-                          </div>';
+                        </div>';
             } else if ($pesan->sender == $lawan) {
                 // dd(pesan->id);
                 $html .= '<div class="message-row bukan-saya">
                             <div class="bubble">' . e($pesan->message_text) . '<span class="time">' . $waktu . '</span></div>
-                          </div>';
+                        </div>';
             }
         }
 
@@ -120,13 +120,16 @@ class ChatController extends Controller
             // dd($list[0]->recipient, $userAktif);
             if ($userAktif != $list[0]->recipient) {
                 $namelawan = DB::table('custom_users')->where('number', $list[0]->recipient)->first();
-                // dd($namelawan);
+                $namasave = DB::table('contacts')->where('user_number', $userAktif)->where('contact_number', $list[0]->recipient)->first();
+                if ($namasave) {
+                    $namelawan->name = $namasave->custom_name;
+                }
                 $html .= '<div class="chat-item active chat-click"  data-pengirim="' . e($list[0]->recipient) . '"  data-nama="' . e($namelawan->name) . '" data-foto="' . e($namelawan->photo) . '">
                 <div class="avatar">';
                 if ($namelawan->photo) {
                     $html .= '<img src="' . asset('img/' . $namelawan->photo) . '" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">';
                 } else {
-                    $html .= '👥';
+                    $html .= '<img src="' . asset('img/default.jpeg') . '" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">';
                 }
                 $html .= '</div>';
                 $html .= '<div class="chat-info">
@@ -147,12 +150,16 @@ class ChatController extends Controller
             } else {
                 $namelawan = DB::table('custom_users')->where('number', $list[0]->sender)->first();
                 // dd($namelawan);
+                $namasave = DB::table('contacts')->where('user_number', $userAktif)->where('contact_number', $list[0]->sender)->first();
+                if ($namasave) {
+                    $namelawan->name = $namasave->custom_name;
+                }
                 $html .= '<div class="chat-item active chat-click"  data-pengirim="' . e($list[0]->sender) . '"  data-nama="' . e($namelawan->name) . '" data-foto="' . e($namelawan->photo) . '">
                 <div class="avatar">';
                 if ($namelawan->photo) {
                     $html .= '<img src="' . asset('img/' . $namelawan->photo) . '" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">';
                 } else {
-                    $html .= '👥';
+                    $html .= '<img src="' . asset('img/default.jpeg') . '" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">';
                 }
                 // dd($namelawan);
                 $html .= '</div>';
@@ -210,9 +217,10 @@ class ChatController extends Controller
                         continue; // Skip jika user yang dicari adalah user aktif
                     } else if ($userAktif != $list[0]->recipient) {
                         $namelawan = DB::table('custom_users')->where('number', $list[0]->recipient)->first();
+                        $foto = $namelawan->photo ?? 'default.jpeg';
                         $html .= '<div class="chat-item active chat-click"  data-pengirim="' . e($list[0]->recipient) . '"  data-nama="' . e($namelawan->name) . '" data-foto="' . e($namelawan->photo) . '">
                 <div class="avatar">';
-                        $html .= '<img src="' . asset('img/' . $namelawan->photo) . '" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">';
+                        $html .= '<img src="' . asset('img/' . $foto) . '" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">';
                         $html .= '</div>';
                         $html .= '<div class="chat-info">
                     <div class="chat-name-row">
@@ -231,9 +239,10 @@ class ChatController extends Controller
             </div>';
                     } else {
                         $namelawan = DB::table('custom_users')->where('number', $list[0]->sender)->first();
+                        $foto = $namelawan->photo ?? 'default.jpeg';
                         $html .= '<div class="chat-item active chat-click"  data-pengirim="' . e($list[0]->sender) . '"  data-nama="' . e($namelawan->name) . '" data-foto="' . e($namelawan->photo) . '">
                 <div class="avatar">';
-                        $html .= '<img src="' . asset('img/' . $namelawan->photo) . '" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">';
+                        $html .= '<img src="' . asset('img/' . $foto) . '" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">';
                         $html .= '</div>';
                         $html .= '<div class="chat-info">
                     <div class="chat-name-row">
@@ -292,7 +301,7 @@ class ChatController extends Controller
         // dd($subQuery, $userAktif);
         $html = '';
         $hurufAwal = '';
-        $html .= '<div class="contact-item"  page="profile">
+        $html .= '<div class="contact-item new-chat" >
                     <div class="icon"><svg width="800px" height="800px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M18.5 19.5H14.5" stroke="#292D32" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
                         <path d="M16.5 21.5V17.5" stroke="#292D32" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -305,7 +314,7 @@ class ChatController extends Controller
                         </div>
                     </div>
                 </div>
-                <div class="contact-item"  page="notification">
+                <div class="contact-item new-group" >
                     <div class="icon"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <circle cx="9" cy="9" r="3" stroke="#33363F" stroke-width="2" stroke-linecap="round"></circle> <path d="M12.2679 9C12.5332 8.54063 12.97 8.20543 13.4824 8.06815C13.9947 7.93086 14.5406 8.00273 15 8.26795C15.4594 8.53317 15.7946 8.97 15.9319 9.48236C16.0691 9.99472 15.9973 10.5406 15.7321 11C15.4668 11.4594 15.03 11.7946 14.5176 11.9319C14.0053 12.0691 13.4594 11.9973 13 11.7321C12.5406 11.4668 12.2054 11.03 12.0681 10.5176C11.9309 10.0053 12.0027 9.45937 12.2679 9L12.2679 9Z" stroke="#33363F" stroke-width="2"></path> <path d="M13.8816 19L12.9013 19.1974L13.0629 20H13.8816V19ZM17.7202 17.9042L18.6627 17.5699L17.7202 17.9042ZM11.7808 15.7105L11.176 14.9142L10.0194 15.7927L11.2527 16.5597L11.7808 15.7105ZM16.8672 18H13.8816V20H16.8672V18ZM16.7777 18.2384C16.7707 18.2186 16.7642 18.181 16.7725 18.1354C16.7804 18.0921 16.7982 18.0593 16.8151 18.0383C16.8474 17.9982 16.874 18 16.8672 18V20C18.0132 20 19.1414 18.9194 18.6627 17.5699L16.7777 18.2384ZM14 16C15.6416 16 16.4027 17.1811 16.7777 18.2384L18.6627 17.5699C18.1976 16.2588 16.9485 14 14 14V16ZM12.3857 16.5069C12.7702 16.2148 13.282 16 14 16V14C12.8381 14 11.9028 14.3622 11.176 14.9142L12.3857 16.5069ZM11.2527 16.5597C12.2918 17.206 12.7271 18.3324 12.9013 19.1974L14.8619 18.8026C14.644 17.7204 14.0374 15.9364 12.309 14.8614L11.2527 16.5597Z" fill="#33363F"></path> <path d="M9 15C12.5715 15 13.5919 17.5512 13.8834 19.0089C13.9917 19.5504 13.5523 20 13 20H5C4.44772 20 4.00829 19.5504 4.11659 19.0089C4.4081 17.5512 5.42846 15 9 15Z" stroke="#33363F" stroke-width="2" stroke-linecap="round"></path> <path d="M19 3V7" stroke="#33363F" stroke-width="2" stroke-linecap="round"></path> <path d="M21 5L17 5" stroke="#33363F" stroke-width="2" stroke-linecap="round"></path> </g></svg></div>
                     <div class="contact-info">
                         <div class="contact-name-row">
@@ -334,6 +343,107 @@ class ChatController extends Controller
                             </div>
                         </div>
                     </div>';
+        }
+        return response($html);
+    }
+    public function newcontact(Request $request)
+    {
+        $userAktif = auth()->user()->number;
+        $html = '';
+
+        $html .= '
+        <!-- Header -->
+        <div class="chat-header">
+            <div id="nama-lawan-bicara" class="nama-lawan"> New contact</div>
+        </div>
+
+        <!-- First Name -->
+        <div style="width: 50%; margin: 0 auto; padding: 20px 15px; box-sizing: border-box;">
+        <div class="form-group-new-contact">
+            <div class="icon-container-new-contact">
+                <!-- Icon Person/User -->
+                &#128100;
+            </div>
+            <div class="input-container-new-contact">
+                <input type="text" class="input-field-new-contact" placeholder="First name">
+            </div>
+        </div>
+
+        <!-- Last Name -->
+        <div class="form-group-new-contact">
+            <div class="icon-container-new-contact">
+                <!-- Kosong sesuai gambar asal -->
+            </div>
+            <div class="input-container-new-contact">
+                <input type="text" class="input-field-new-contact" placeholder="Last name">
+            </div>
+        </div>
+
+        <!-- Username -->
+        <div class="form-group-new-contact">
+            <div class="icon-container-new-contact">
+                <!-- Icon @ -->
+                &#64;
+            </div>
+            <div class="input-container-new-contact">
+                <input type="text" class="input-field-new-contact" placeholder="Username">
+            </div>
+        </div>
+
+        <!-- Phone Number -->
+        <div class="form-group-new-contact">
+            <div class="icon-container-new-contact" style="padding-bottom: 24px;">
+                <!-- Icon Phone -->
+                &#128222;
+            </div>
+            <div class="input-container-new-contact">
+                <div class="phone-row-new-contact">
+                    <!-- Negara -->
+                    <div class="country-box-new-contact">
+                        <span class="country-label-new-contact">Country</span>
+                        <div class="country-select-wrapper-new-contact">
+                            <select class="country-select-new-contact">
+                                <option value="ID">ID +62</option>
+                                <option value="US">US +1</option>
+                                <option value="MY">MY +60</option>
+                            </select>
+                        </div>
+                    </div>
+                    <!-- Nomor Telepon -->
+                    <div style="flex: 1; display: flex; flex-direction: column;">
+                        <span class="phone-label-new-contact">Phone</span>
+                        <input type="tel" class="input-field-new-contact" oninput="concar()" style="padding: 7px 0;" id="phone-number">
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="error-message-new-contact" id="error-message" style="display: none;">Invalid phone number</div>
+        <div class="save-new" >
+            <button type="button" class="save-button-new-contact" >✓</button>
+        </div>
+    ';
+        return response($html);
+    }
+    public function carcon(Request $request)
+    {
+        $filter = $request->query('filter');
+        $userAktif = auth()->user()->number;
+        $subQuery = DB::table('custom_users')
+            ->where('number', $filter )
+            ->first();
+        $contact = DB::table('contacts')
+            ->where('user_number', $userAktif)
+            ->where('contact_number', $filter)
+            ->first();
+        $html = '';
+        if ($subQuery && $subQuery->number == $userAktif) {
+            $html .= 'Ini adalah nomor Anda sendiri. Silakan masukkan nomor lain.';
+        }else if ($contact) {
+            $html .= 'Nomor ini sudah ada di daftar kontak Anda.';
+        } else if ($subQuery) {
+            $html .= 'Nomor ini ada di daftar pengguna. Silakan lanjutkan untuk menambahkan sebagai kontak.';
+        } else {
+            $html .= 'Nomor tidak ditemukan. Silakan periksa kembali.';
         }
         return response($html);
     }
