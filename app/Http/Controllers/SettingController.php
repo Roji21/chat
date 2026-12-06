@@ -18,7 +18,7 @@ class SettingController extends Controller
     public function upfoto(Request $request)
     {
     $request->validate([
-        'foto_profil' => 'required|image|mimes:jpeg,png,jpg,gif|max:2048', // Maksimal 2MB
+        'foto_profil' => 'required|image|mimes:jpeg,png,jpg,gif|max:1024', // Maksimal 1MB
     ]);
     $userId = auth()->user()->number;
     $nama = db::table('custom_users')->where('number', $userId)->first();
@@ -27,7 +27,7 @@ class SettingController extends Controller
 
         $namaFile = 'user_' . $nama->name . '_' . time() . '.' . $file->getClientOriginalExtension();
         
-        $tujuanFolder = public_path('storage/img');
+        $tujuanFolder = public_path('img');
         
         $file->move($tujuanFolder, $namaFile);
         DB::table('custom_users')
