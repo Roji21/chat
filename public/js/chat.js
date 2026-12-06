@@ -135,10 +135,12 @@ function gas() {
     adaChatLagi = true;
     pertamaKaliMuat = true;
     if(lawannama){
-        var storageUrl = "/storage/img/";
+        var storageUrl = "/img/";
         var elNamaLawan = document.getElementById('nama-lawan-bicara');
         if (elNamaLawan) {
             elNamaLawan.innerText = lawannama;
+        }else{
+            elNamaLawan.innerText = "deffault.jpeg";
         }
         document.querySelector('#ava-id img').src = storageUrl + lawanfoto;
     }
@@ -262,7 +264,7 @@ document.addEventListener('click', function(e) {
         const idPengirim = chatItem.getAttribute('data-pengirim');
         const lawannama = chatItem.getAttribute('data-nama');
         const lawanfoto = chatItem.getAttribute('data-foto');
-        const storageUrl = "/storage/img/";
+        const storageUrl = "/img/";
         lawanBicara = idPengirim;
         sedangMengirim = true;
         setTimeout(() => {
@@ -274,6 +276,8 @@ document.addEventListener('click', function(e) {
         const elNamaLawan = document.getElementById('nama-lawan-bicara');
         if (elNamaLawan) {
             elNamaLawan.innerText = lawannama;
+        }else{
+            elNamaLawan.innerText = "deffault.jpeg";
         }
         document.querySelector('#ava-id img').src = storageUrl + lawanfoto;
         

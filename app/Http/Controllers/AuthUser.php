@@ -153,7 +153,8 @@ class AuthUser extends Controller
             'password' => Hash::make($request->password),
             'otp_code' => $otp,
             'otp_expires_at' => $expiresAt,
-            'email_verified_at' => '0', 
+            'email_verified_at' => '0',
+            'photo' => 'default.jpeg',
         ]);
 
         // Kirim OTP via WhatsApp

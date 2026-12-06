@@ -38,6 +38,8 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/chat', [ChatController::class, 'chat'])->name('chat.index');
     Route::get('/newchat', [ChatController::class, 'newchat'])->name('chat.newchat');
     Route::get('/newchat/list', [ChatController::class, 'listcontact'])->name('chat.listcontact');
+    Route::get('/newchat/add', [ChatController::class, 'newcontact'])->name('chat.newcontact');
+    Route::get('/newchat/carcon', [ChatController::class, 'carcon'])->name('chat.carcon');
     Route::get('/setting', [SettingController::class, 'index'])->name('setting.index');
     Route::post('/chat/kirim', [ChatController::class, 'kirim'])->name('chat.kirim');
     Route::get('/chat/ambil', [ChatController::class, 'ambilData'])->name('chat.ambil');

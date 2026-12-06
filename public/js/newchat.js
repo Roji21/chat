@@ -6,7 +6,7 @@ var sedangMengirim = false;
 
 // Event Delegation - Pindah Lawan Bicara
 document.addEventListener('click', function(e) {
-    const chatItem = e.target.closest('.contact-item');
+    const chatItem = e.target.closest('.chat-click');
     
     if (chatItem) {
         if (sedangMengirim) return;
@@ -28,6 +28,28 @@ document.addEventListener('click', function(e) {
             renderHalaman('chat');
             
         }
+    }
+});
+
+
+document.addEventListener('click', function(e) {
+    const newChatItem = e.target.closest('.new-chat');
+    
+    if (newChatItem) {
+        const boxPesan = document.getElementById("box-new");
+        if (!boxPesan) {
+            sedangMemuat = false;
+            return;
+        }
+        fetch("/newchat/add")
+        .then(response => response.text())
+        .then(responHtml => {
+            if (responHtml.trim() === "" || responHtml.includes('Belum a .')) {
+                boxPesan.innerHTML = "<div class='pesan-kosong'>Belum ada percakapan baru.</div>";
+            } else {
+                boxPesan.innerHTML = responHtml;
+            }
+        })
     }
 });
 
@@ -56,5 +78,22 @@ function searchnew() {
         .catch(error => console.error('Gagal memuat list:', error));
     } else {
         newlist();
+    }
+}
+
+function concar() {
+    var input = document.getElementById("phone-number");
+    var nomer = input.value.toLowerCase();
+    if (nomer.trim() !== "") {
+    fetch("/newchat/carcon?filter=" + encodeURIComponent(nomer))
+        .then(response => response.text())
+        .then(responHtml => {
+            document.getElementById("error-message").style.display = "block";
+            document.getElementById("error-message").innerHTML = responHtml;
+        })
+        .catch(error => console.error('Gagal memuat:', error));
+    } else {
+        document.getElementById("error-message").style.display = "none";
+        document.getElementById("error-message").innerHTML = "";
     }
 }
